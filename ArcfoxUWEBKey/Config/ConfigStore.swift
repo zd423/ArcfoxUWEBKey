@@ -11,6 +11,10 @@ final class ConfigStore: ObservableObject {
     /// 来源：对极狐 iOS 3.4.36 (com.bxbe.arcfox) 主二进制与 TKDigitalKey 框架的静态提取。
     /// 实测后把不相关的删掉，只留真正在锁车状态持续广播的那一个。
     static let candidateServiceUUIDs: [String] = [
+        // 实测确认（2026-12 现场嗅探，车辆名 K4RZ111509）：
+        // 车端锁车状态持续广播的 128 位 service UUID，同时出现在 TKDigitalKey.framework
+        // 的 UUID 常量簇里，与瓶钵（trustkernel）数字钥匙协议的车辆侧 UUID 一致。
+        "0D0C0B0A-0908-0706-0504-030201001000",
         "7E0A040C-EAA5-4081-876C-9B8B576D079E",
         "2F234454-CF6D-4A0F-ADF2-F4911BA9FFA6",
         "A1242C5F-C8C8-4B74-838E-7E478BA0B887",
@@ -29,6 +33,13 @@ final class ConfigStore: ObservableObject {
     @Published var serviceUUIDs: [String] {
         didSet { d.set(serviceUUIDs, forKey: "serviceUUIDs") }
     }
+    /// 车辆广播名（实测：K4RZ111509）。
+    /// 同型号车队会共用同一个 service UUID，靠名字做二次甄别；
+    /// 后台包常常不带 local name，那种情况下不参与过滤（UUID 已经筛过一层）。
+    @Published var targetName: String {
+        didSet { d.set(targetName, forKey: "targetName") }
+    }
+
     @Published var beaconUUID: String {
         didSet { d.set(beaconUUID, forKey: "beaconUUID") }
     }
@@ -55,7 +66,8 @@ final class ConfigStore: ObservableObject {
     }
 
     private init() {
-        serviceUUIDs = d.stringArray(forKey: "serviceUUIDs") ?? Self.candidateServiceUUIDs
+        serviceUUIDs = d.stringArray(forKey: "serviceUUIDs") ?? [Self.candidateServiceUUIDs[0]]
+        targetName = d.string(forKey: "targetName") ?? "K4RZ111509"
         beaconUUID = d.string(forKey: "beaconUUID") ?? "2F234454-CF6D-4A0F-ADF2-F4911BA9FFA6"
         major = d.object(forKey: "major") as? Int
         minor = d.object(forKey: "minor") as? Int
@@ -76,15 +88,17 @@ final class ConfigStore: ObservableObject {
 
 /// 对数距离路径损耗模型参数：RSSI(d) = txPower - 10 * n * log10(d)
 struct Calibration: Codable, Equatable {
-    var txPowerAtOneMeter: Double = -59
-    var pathLossExponent: Double = 2.0
-    var nearRSSI: Double = -65
-    var immediateRSSI: Double = -55
+    // 默认值按实车实测收敛：车端广播功率明显低于普通 BLE 设备（站在车旁只有 -76 dBm 左右）。
+    var txPowerAtOneMeter: Double = -72
+    var pathLossExponent: Double = 2.2
+    // 由上面两个值换算：3 米 ≈ -82.5 dBm，1.5 米 ≈ -76 dBm
+    var nearRSSI: Double = -82.5
+    var immediateRSSI: Double = -76
     var nearHysteresis: Double = 6
     var nearDistance: Double = 3.0
     /// 预唤醒距离：进入这个范围就先把官方 App 顶到前台，让它的 BLE 栈提前连上车。
     /// 这是纯 BLE 钥匙场景下最有效的一招 —— 用户走到车边时官方 App 已经连好了。
-    var preWakeDistance: Double = 10.0
+    var preWakeDistance: Double = 12.0
 
     var encoded: String? {
         guard let data = try? JSONEncoder().encode(self) else { return nil }

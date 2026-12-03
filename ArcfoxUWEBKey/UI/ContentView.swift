@@ -121,6 +121,18 @@ struct ContentView: View {
                 }
             }
 
+            HStack {
+                Text("车辆名过滤")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                Spacer()
+                TextField("K4RZ111509", text: $config.targetName)
+                    .multilineTextAlignment(.trailing)
+                    .font(.system(.caption, design: .monospaced))
+                    .textInputAutocapitalization(.characters)
+                    .disableAutocorrection(true)
+            }
+
             Divider()
 
             Text("iBeacon UUID")

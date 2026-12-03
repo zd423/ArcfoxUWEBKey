@@ -128,7 +128,7 @@ final class PassiveKeyEngine: ObservableObject {
             DispatchQueue.main.async { self.proximity = self.fsm.state }
         }
 
-        // 预唤醒：距离进入 10 米就提前拉起官方 App，把建连时间藏进走路过程
+        // 预唤醒：距离进入 preWakeDistance（默认 12 米）就提前拉起官方 App，把建连时间藏进走路过程
         let wake = c.preWakeDistance
         if distance > 0 && distance <= wake {
             if preWakeArmed {

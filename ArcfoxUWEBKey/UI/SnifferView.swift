@@ -38,7 +38,8 @@ struct SnifferView: View {
                                 Button("设为目标") {
                                     if let s = d.services.first {
                                         config.serviceUUIDs = [s]
-                                        EventLog.shared.add("SNIFF", "目标 service 设为 \(s)")
+                                        if d.name != "-" { config.targetName = d.name }
+                                        EventLog.shared.add("SNIFF", "目标设为 \(d.name) / \(s)")
                                         dismiss()
                                     } else {
                                         EventLog.shared.add(

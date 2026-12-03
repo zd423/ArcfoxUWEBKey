@@ -15,6 +15,7 @@ final class BleScanner: NSObject, CBCentralManagerDelegate {
     private var central: CBCentralManager?
     private var filter = RssiFilter()
     private var lastPeripheralID: UUID?
+    private var nameSkips = 0
 
     var onSample: ((Observation) -> Void)?
     var onStateChange: ((CBManagerState) -> Void)?
@@ -87,6 +88,18 @@ final class BleScanner: NSObject, CBCentralManagerDelegate {
         // 127 表示 RSSI 不可用
         guard rssi < 0, rssi > -127 else { return }
 
+        // 同名 service UUID 在同型号车队上通用，用车辆名做二次甄别。
+        // 后台包常常不带 local name，这时无法甄别，按 UUID 放行。
+        let advName = advertisementData[CBAdvertisementDataLocalNameKey] as? String ?? peripheral.name
+        let target = ConfigStore.shared.targetName.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !target.isEmpty, let advName, !advName.localizedCaseInsensitiveContains(target) {
+            nameSkips += 1
+            if nameSkips % 50 == 1 {
+                EventLog.shared.add("BLE", "跳过非目标车：\(advName)（期望含 \(target)）")
+            }
+            return
+        }
+
         lastPeripheralID = peripheral.identifier
         let smoothed = filter.push(rssi)
         let model = DistanceModel(calibration: ConfigStore.shared.calibration)
@@ -94,7 +107,7 @@ final class BleScanner: NSObject, CBCentralManagerDelegate {
 
         // 记录广播构成，用于确认后台到底能拿到什么
         let hasMfr = advertisementData[CBAdvertisementDataManufacturerDataKey] != nil
-        let name = advertisementData[CBAdvertisementDataLocalNameKey] as? String ?? "-"
+        let name = advName ?? "-"
         EventLog.shared.add(
             "BLE",
             String(
