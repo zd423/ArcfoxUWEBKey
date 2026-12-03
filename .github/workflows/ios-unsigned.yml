@@ -8,8 +8,8 @@ on:
   workflow_dispatch:
 
 env:
-  SCHEME: ARCFOXPassiveKey
-  PROJECT: ARCFOXPassiveKey.xcodeproj
+  SCHEME: ArcfoxUWEBKey
+  PROJECT: ArcfoxUWEBKey.xcodeproj
 
 jobs:
   compile-check:
@@ -73,18 +73,18 @@ jobs:
           APP="build/Build/Products/Release-iphoneos/$SCHEME.app"
           ls -la build/Build/Products/Release-iphoneos/
           chmod +x scripts/package_ipa.sh
-          ./scripts/package_ipa.sh "$APP" "ARCFOXPassiveKey-unsigned.ipa"
-          ls -lh ARCFOXPassiveKey-unsigned.ipa
+          ./scripts/package_ipa.sh "$APP" "ArcfoxUWEBKey-unsigned.ipa"
+          ls -lh ArcfoxUWEBKey-unsigned.ipa
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ARCFOXPassiveKey-unsigned-ipa
-          path: ARCFOXPassiveKey-unsigned.ipa
+          name: ArcfoxUWEBKey-unsigned-ipa
+          path: ArcfoxUWEBKey-unsigned.ipa
           if-no-files-found: error
 
       - name: Attach IPA to release (tag only)
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: ARCFOXPassiveKey-unsigned.ipa
+          files: ArcfoxUWEBKey-unsigned.ipa

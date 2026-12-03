@@ -1,4 +1,4 @@
-# ARCFOXPassiveKey (iOS)
+# ArcfoxUWEBKey (iOS)
 
 对标 Android 版 [GeelyPassiveKey](https://github.com/yangyongyongyong/GeelyPassiveKey) 的 iOS 实现：
 自己扫描车辆 BLE / iBeacon 广播，判定手机与车的距离，并在「靠近」时驱动开锁链路。
@@ -93,13 +93,13 @@
 brew install xcodegen
 cd ios-passive-key
 xcodegen generate
-open ARCFOXPassiveKey.xcodeproj
+open ArcfoxUWEBKey.xcodeproj
 ```
 
 ### 方式 B：手工建工程
 
-1. Xcode → New Project → iOS App → SwiftUI → 名字 `ARCFOXPassiveKey`
-2. 把 `ARCFOXPassiveKey/` 下所有 `.swift` 拖进工程（勾 Copy items if needed）
+1. Xcode → New Project → iOS App → SwiftUI → 名字 `ArcfoxUWEBKey`
+2. 把 `ArcfoxUWEBKey/` 下所有 `.swift` 拖进工程（勾 Copy items if needed）
 3. 用本仓库的 `Info.plist` 覆盖工程默认的（Build Settings → `INFOPLIST_FILE`）
 4. Signing & Capabilities → 加 **Background Modes** → 勾 *Uses Bluetooth LE accessories* + *Location updates*
 
@@ -168,8 +168,8 @@ open ARCFOXPassiveKey.xcodeproj
 
 | 文件 | 触发 | 产物 | 需要配置 |
 |---|---|---|---|
-| `.github/workflows/ios-unsigned.yml` | push / PR / 打 tag / 手动 | `ARCFOXPassiveKey-unsigned.ipa` | 无 |
-| `.github/workflows/ios-signed.yml` | 仅手动 | `ARCFOXPassiveKey-signed.ipa` | 5 个 Secrets |
+| `.github/workflows/ios-unsigned.yml` | push / PR / 打 tag / 手动 | `ArcfoxUWEBKey-unsigned.ipa` | 无 |
+| `.github/workflows/ios-signed.yml` | 仅手动 | `ArcfoxUWEBKey-signed.ipa` | 5 个 Secrets |
 
 **未签名 IPA 怎么用**：iOS 只装签过名的 App，所以产物要用 Sideloadly / AltStore / TrollStore 重签后安装
 （Sideloadly 用免费 Apple ID 即可，7 天有效；TrollStore 不过期但需对应系统版本）。
@@ -184,7 +184,7 @@ open ARCFOXPassiveKey.xcodeproj
 2. 打包脚本必须剔除 `_CodeSignature` 和 `embedded.mobileprovision`，否则重签会失败。
 3. `.sh` 必须 LF 换行，否则 macOS runner 报 `bad interpreter` → 用 `.gitattributes` 强制。
 4. `ExportOptions.plist` 不内联进 YAML（heredoc 终止符必须顶格，和 YAML 块标量缩进冲突），改用 `scripts/make_export_options.py` 生成。
-5. 免费账号证书 7 天过期；描述文件必须包含手机 UDID，且 App ID 要与 `com.arcfox.passivekey` 一致。
+5. 免费账号证书 7 天过期；描述文件必须包含手机 UDID，且 App ID 要与 `com.arcfox.uwbkey` 一致。
 
 ## 九、工程结构
 
@@ -192,7 +192,7 @@ open ARCFOXPassiveKey.xcodeproj
 ios-passive-key/
 ├── project.yml                          # XcodeGen 工程定义
 ├── README.md
-└── ARCFOXPassiveKey/
+└── ArcfoxUWEBKey/
     ├── Info.plist
     ├── App/
     │   ├── PassiveKeyApp.swift          # SwiftUI 入口

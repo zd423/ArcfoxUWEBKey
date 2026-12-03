@@ -16,7 +16,7 @@ def main() -> int:
 
     team_id = os.environ.get("TEAM_ID", "").strip()
     profile_name = os.environ.get("PROFILE_NAME", "").strip()
-    bundle_id = os.environ.get("BUNDLE_ID", "com.arcfox.passivekey").strip()
+    bundle_id = os.environ.get("BUNDLE_ID", "com.arcfox.uwbkey").strip()
     method = os.environ.get("EXPORT_METHOD", "development").strip()
 
     if not team_id or not profile_name:

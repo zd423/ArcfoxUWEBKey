@@ -10,8 +10,8 @@ on:
         default: Release
 
 env:
-  SCHEME: ARCFOXPassiveKey
-  PROJECT: ARCFOXPassiveKey.xcodeproj
+  SCHEME: ArcfoxUWEBKey
+  PROJECT: ArcfoxUWEBKey.xcodeproj
 
 jobs:
   signed-ipa:
@@ -79,7 +79,7 @@ jobs:
         env:
           TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
           PROFILE_NAME: ${{ secrets.IOS_PROFILE_NAME }}
-          BUNDLE_ID: com.arcfox.passivekey
+          BUNDLE_ID: com.arcfox.uwbkey
         run: |
           python3 scripts/make_export_options.py "$RUNNER_TEMP/ExportOptions.plist"
           cat "$RUNNER_TEMP/ExportOptions.plist"
@@ -90,12 +90,12 @@ jobs:
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist"
 
           mkdir -p out
-          cp "$RUNNER_TEMP/export/"*.ipa "out/ARCFOXPassiveKey-signed.ipa"
+          cp "$RUNNER_TEMP/export/"*.ipa "out/ArcfoxUWEBKey-signed.ipa"
           ls -lh out/
 
       - name: Upload signed IPA
         uses: actions/upload-artifact@v4
         with:
-          name: ARCFOXPassiveKey-signed-ipa
-          path: out/ARCFOXPassiveKey-signed.ipa
+          name: ArcfoxUWEBKey-signed-ipa
+          path: out/ArcfoxUWEBKey-signed.ipa
           if-no-files-found: error

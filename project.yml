@@ -1,4 +1,4 @@
-name: ARCFOXPassiveKey
+name: ArcfoxUWEBKey
 options:
   bundleIdPrefix: com.arcfox
   deploymentTarget:
@@ -15,15 +15,15 @@ settings:
     # 关闭位码/调试符号，减小产物
     DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
 targets:
-  ARCFOXPassiveKey:
+  ArcfoxUWEBKey:
     type: application
     platform: iOS
     sources:
-      - path: ARCFOXPassiveKey
+      - path: ArcfoxUWEBKey
         excludes:
           - "Info.plist"
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.arcfox.passivekey
-        PRODUCT_NAME: ARCFOXPassiveKey
-        INFOPLIST_FILE: ARCFOXPassiveKey/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.arcfox.uwbkey
+        PRODUCT_NAME: ArcfoxUWEBKey
+        INFOPLIST_FILE: ArcfoxUWEBKey/Info.plist

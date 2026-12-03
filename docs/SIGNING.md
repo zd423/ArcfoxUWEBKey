@@ -15,7 +15,7 @@
 
 ## 关键约束
 
-1. **Bundle ID 必须匹配**：描述文件里的 App ID 必须是 `com.arcfox.passivekey`，
+1. **Bundle ID 必须匹配**：描述文件里的 App ID 必须是 `com.arcfox.uwbkey`，
    或在 `project.yml` 里把 `PRODUCT_BUNDLE_IDENTIFIER` 改成你描述文件对应的 ID。
 2. **免费开发者账号**：证书 7 天过期，描述文件里的设备 UDID 必须包含你的手机。
    个人账号每年需重签一次。
@@ -28,10 +28,10 @@
 ```bash
 cd ios-passive-key
 xcodegen generate
-xcodebuild -project ARCFOXPassiveKey.xcodeproj \
-  -scheme ARCFOXPassiveKey \
+xcodebuild -project ArcfoxUWEBKey.xcodeproj \
+  -scheme ArcfoxUWEBKey \
   -configuration Release -sdk iphoneos \
   -derivedDataPath build \
   CODE_SIGNING_ALLOWED=NO build
-./scripts/package_ipa.sh build/Build/Products/Release-iphoneos/ARCFOXPassiveKey.app out.ipa
+./scripts/package_ipa.sh build/Build/Products/Release-iphoneos/ArcfoxUWEBKey.app out.ipa
 ```
