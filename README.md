@@ -162,6 +162,30 @@ open ARCFOXPassiveKey.xcodeproj
 
 ---
 
+## 八点五、GitHub Actions 构建
+
+仓库根目录就是本工程根目录，两个 workflow：
+
+| 文件 | 触发 | 产物 | 需要配置 |
+|---|---|---|---|
+| `.github/workflows/ios-unsigned.yml` | push / PR / 打 tag / 手动 | `ARCFOXPassiveKey-unsigned.ipa` | 无 |
+| `.github/workflows/ios-signed.yml` | 仅手动 | `ARCFOXPassiveKey-signed.ipa` | 5 个 Secrets |
+
+**未签名 IPA 怎么用**：iOS 只装签过名的 App，所以产物要用 Sideloadly / AltStore / TrollStore 重签后安装
+（Sideloadly 用免费 Apple ID 即可，7 天有效；TrollStore 不过期但需对应系统版本）。
+
+**要直接可装的 IPA**：按 [docs/SIGNING.md](docs/SIGNING.md) 配好 5 个 Secrets，手动跑 signed workflow。
+
+**流水线结构**：`compile-check`（模拟器构建，几十秒暴露语法/类型错误）→ `unsigned-ipa`（真机 arm64 Release，关闭签名）→ 打包 → artifact。打 `v*` tag 时自动挂到 Release。
+
+**踩过的坑（已规避）**：
+
+1. `CODE_SIGNING_ALLOWED=NO` 只跳过签名，仍产出完整 arm64 .app，可被外部工具重签。
+2. 打包脚本必须剔除 `_CodeSignature` 和 `embedded.mobileprovision`，否则重签会失败。
+3. `.sh` 必须 LF 换行，否则 macOS runner 报 `bad interpreter` → 用 `.gitattributes` 强制。
+4. `ExportOptions.plist` 不内联进 YAML（heredoc 终止符必须顶格，和 YAML 块标量缩进冲突），改用 `scripts/make_export_options.py` 生成。
+5. 免费账号证书 7 天过期；描述文件必须包含手机 UDID，且 App ID 要与 `com.arcfox.passivekey` 一致。
+
 ## 九、工程结构
 
 ```
