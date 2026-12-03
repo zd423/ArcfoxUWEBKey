@@ -1,0 +1,29 @@
+name: ARCFOXPassiveKey
+options:
+  bundleIdPrefix: com.arcfox
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+settings:
+  base:
+    SWIFT_VERSION: "5.7"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+    GENERATE_INFOPLIST_FILE: NO
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    # 关闭位码/调试符号，减小产物
+    DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+targets:
+  ARCFOXPassiveKey:
+    type: application
+    platform: iOS
+    sources:
+      - path: ARCFOXPassiveKey
+        excludes:
+          - "Info.plist"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.arcfox.passivekey
+        PRODUCT_NAME: ARCFOXPassiveKey
+        INFOPLIST_FILE: ARCFOXPassiveKey/Info.plist

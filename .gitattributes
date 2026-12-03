@@ -1,0 +1,9 @@
+# 统一 LF：macOS runner 上 CRLF 的 .sh 会直接 bad interpreter
+* text=auto eol=lf
+*.sh   text eol=lf
+*.py   text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+*.swift text eol=lf
+*.plist text eol=lf
+*.md   text eol=lf

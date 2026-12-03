@@ -1,0 +1,90 @@
+name: iOS Build (unsigned IPA)
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+env:
+  SCHEME: ARCFOXPassiveKey
+  PROJECT: ARCFOXPassiveKey.xcodeproj
+
+jobs:
+  compile-check:
+    name: Compile check (Simulator)
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build for simulator
+        run: |
+          xcodebuild \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+  unsigned-ipa:
+    name: Unsigned IPA (device arm64)
+    runs-on: macos-14
+    needs: compile-check
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build for device (no signing)
+        run: |
+          xcodebuild \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          APP="build/Build/Products/Release-iphoneos/$SCHEME.app"
+          ls -la build/Build/Products/Release-iphoneos/
+          chmod +x scripts/package_ipa.sh
+          ./scripts/package_ipa.sh "$APP" "ARCFOXPassiveKey-unsigned.ipa"
+          ls -lh ARCFOXPassiveKey-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARCFOXPassiveKey-unsigned-ipa
+          path: ARCFOXPassiveKey-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Attach IPA to release (tag only)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ARCFOXPassiveKey-unsigned.ipa

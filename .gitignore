@@ -1,0 +1,19 @@
+# Xcode
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcodeproj
+!project.yml
+
+# 产物
+*.ipa
+*.dSYM
+out/
+
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
