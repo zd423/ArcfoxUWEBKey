@@ -7,32 +7,12 @@ final class ConfigStore: ObservableObject {
 
     private let d = UserDefaults.standard
 
-    /// 车辆广播候选 UUID。
-    /// 来源：对极狐 iOS 3.4.36 (com.bxbe.arcfox) 主二进制与 TKDigitalKey 框架的静态提取。
-    /// 实测后把不相关的删掉，只留真正在锁车状态持续广播的那一个。
-    static let candidateServiceUUIDs: [String] = [
-        // 实测确认（2026-12 现场嗅探，车辆名 K4RZ111509）：
-        // 车端锁车状态持续广播的 128 位 service UUID，同时出现在 TKDigitalKey.framework
-        // 的 UUID 常量簇里，与瓶钵（trustkernel）数字钥匙协议的车辆侧 UUID 一致。
-        "0D0C0B0A-0908-0706-0504-030201001000",
-        "7E0A040C-EAA5-4081-876C-9B8B576D079E",
-        "2F234454-CF6D-4A0F-ADF2-F4911BA9FFA6",
-        "A1242C5F-C8C8-4B74-838E-7E478BA0B887",
-        "FDA50693-A4E2-4FB1-AFCF-C6EB07641111",
-        "E2C56DB5-DFFB-48D2-B060-D0F5A71096E0",
-        "25A48245-B34B-4ED4-8F63-41390D31B277",
-    ]
+    /// 唯一目标 UUID：车端锁车状态持续广播的 128 位 service UUID。
+    /// 实测确认（2026-12 现场嗅探，车辆名 K4RZ111509，锁车 -76 dBm）；
+    /// 同一串出现在 TKDigitalKey.framework 的 UUID 常量簇（二进制偏移 829008），
+    /// 即瓶钵（trustkernel）数字钥匙协议的车辆侧 UUID。BLE 与 iBeacon 通道共用它。
+    static let targetServiceUUID = "0D0C0B0A-0908-0706-0504-030201001000"
 
-    static let candidateBeaconUUIDs: [String] = [
-        "2F234454-CF6D-4A0F-ADF2-F4911BA9FFA6",
-        "FDA50693-A4E2-4FB1-AFCF-C6EB07641111",
-        "E2C56DB5-DFFB-48D2-B060-D0F5A71096E0",
-        "7E0A040C-EAA5-4081-876C-9B8B576D079E",
-    ]
-
-    @Published var serviceUUIDs: [String] {
-        didSet { d.set(serviceUUIDs, forKey: "serviceUUIDs") }
-    }
     /// 车辆广播名（实测：K4RZ111509）。
     /// 同型号车队会共用同一个 service UUID，靠名字做二次甄别；
     /// 后台包常常不带 local name，那种情况下不参与过滤（UUID 已经筛过一层）。
@@ -40,9 +20,6 @@ final class ConfigStore: ObservableObject {
         didSet { d.set(targetName, forKey: "targetName") }
     }
 
-    @Published var beaconUUID: String {
-        didSet { d.set(beaconUUID, forKey: "beaconUUID") }
-    }
     @Published var major: Int? {
         didSet { d.set(major, forKey: "major") }
     }
@@ -66,9 +43,7 @@ final class ConfigStore: ObservableObject {
     }
 
     private init() {
-        serviceUUIDs = d.stringArray(forKey: "serviceUUIDs") ?? [Self.candidateServiceUUIDs[0]]
         targetName = d.string(forKey: "targetName") ?? "K4RZ111509"
-        beaconUUID = d.string(forKey: "beaconUUID") ?? "2F234454-CF6D-4A0F-ADF2-F4911BA9FFA6"
         major = d.object(forKey: "major") as? Int
         minor = d.object(forKey: "minor") as? Int
         calibration = Calibration.decode(d.string(forKey: "calibration")) ?? Calibration()
@@ -78,12 +53,10 @@ final class ConfigStore: ObservableObject {
         autoOpenOnNear = d.object(forKey: "autoOpenOnNear") as? Bool ?? false
     }
 
-    var validServiceUUIDs: [CBUUID] {
-        serviceUUIDs.compactMap { CBUUID(string: $0) }
-    }
-    var validBeaconUUID: UUID? {
-        UUID(uuidString: beaconUUID)
-    }
+    /// BLE 扫描过滤用的 service UUID。后台扫描必须带 service 过滤，否则系统一包都不给。
+    var validServiceUUIDs: [CBUUID] { [CBUUID(string: Self.targetServiceUUID)] }
+    /// iBeacon 区域用的 UUID，与 BLE 通道共用同一个目标值。
+    var validBeaconUUID: UUID? { UUID(uuidString: Self.targetServiceUUID) }
 }
 
 /// 对数距离路径损耗模型参数：RSSI(d) = txPower - 10 * n * log10(d)

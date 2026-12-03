@@ -123,7 +123,7 @@ open ArcfoxUWEBKey.xcodeproj
 >
 > 该 UUID 同时出现在 `TKDigitalKey.framework` 的 UUID 常量簇（与 `2F234454-CF6D-4A0F-ADF2-F4911BA9FFA6`、
 > `A1242C5F-C8C8-4B74-838E-7E478BA0B887` 相邻），与瓶钵（trustkernel）数字钥匙协议的车辆侧 UUID 一致。
-> 默认配置已按此收敛，**不用再手改 UUID**。
+> 默认配置已按此收敛，UUID 是代码里的唯一常量（`ConfigStore.targetServiceUUID`），界面上没有候选列表，**不存在勾错的可能，也不用手改**。
 
 1. 打开 App，确认首页出现 `BLE 已开启`、`定位 始终允许`。
 2. **三点标定**：站到 1m / 3m / 5m，各点一次「我确认距离」，App 自动取当前 3 秒样本中位数填入 → 拟合并应用。

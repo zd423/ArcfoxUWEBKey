@@ -110,15 +110,16 @@ struct ContentView: View {
 
     private var settingsCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("目标 UUID（锁车状态下仍持续广播的那个）")
+            Text("目标车辆")
                 .font(.caption)
                 .foregroundColor(.secondary)
 
-            ForEach(ConfigStore.candidateServiceUUIDs, id: \.self) { uuid in
-                Toggle(isOn: binding(for: uuid)) {
-                    Text(uuid)
-                        .font(.system(.caption2, design: .monospaced))
-                }
+            VStack(alignment: .leading, spacing: 3) {
+                Text(ConfigStore.targetServiceUUID)
+                    .font(.system(.caption2, design: .monospaced))
+                Text("已锁定 · 锁车状态下持续广播的服务 UUID")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
             }
 
             HStack {
@@ -134,16 +135,6 @@ struct ContentView: View {
             }
 
             Divider()
-
-            Text("iBeacon UUID")
-                .font(.caption)
-                .foregroundColor(.secondary)
-            Picker("iBeacon UUID", selection: $config.beaconUUID) {
-                ForEach(ConfigStore.candidateBeaconUUIDs, id: \.self) { u in
-                    Text(u).font(.caption2).tag(u)
-                }
-            }
-            .pickerStyle(.menu)
 
             HStack {
                 Button("嗅探广播") { showSniffer = true }
@@ -178,21 +169,6 @@ struct ContentView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(.secondarySystemBackground))
         .cornerRadius(16)
-    }
-
-    private func binding(for uuid: String) -> Binding<Bool> {
-        Binding(
-            get: { config.serviceUUIDs.contains(uuid) },
-            set: { on in
-                if on {
-                    if !config.serviceUUIDs.contains(uuid) {
-                        config.serviceUUIDs.append(uuid)
-                    }
-                } else {
-                    config.serviceUUIDs.removeAll { $0 == uuid }
-                }
-            }
-        )
     }
 
     private func color(for s: ProximityState) -> Color {

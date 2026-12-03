@@ -35,17 +35,13 @@ struct SnifferView: View {
                                     .font(.system(size: 10, design: .monospaced))
                                     .foregroundColor(.secondary)
                                 Spacer()
-                                Button("设为目标") {
-                                    if let s = d.services.first {
-                                        config.serviceUUIDs = [s]
-                                        if d.name != "-" { config.targetName = d.name }
-                                        EventLog.shared.add("SNIFF", "目标设为 \(d.name) / \(s)")
+                                Button("设为目标车") {
+                                    if d.name != "-" {
+                                        config.targetName = d.name
+                                        EventLog.shared.add("SNIFF", "目标车名设为 \(d.name)")
                                         dismiss()
                                     } else {
-                                        EventLog.shared.add(
-                                            "SNIFF",
-                                            "该设备没有广播 service UUID，只能靠 iBeacon 通道"
-                                        )
+                                        EventLog.shared.add("SNIFF", "该设备没有广播名字，无法设为目标车")
                                     }
                                 }
                                 .font(.caption)
