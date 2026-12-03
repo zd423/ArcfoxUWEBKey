@@ -171,8 +171,9 @@ open ArcfoxUWEBKey.xcodeproj
 | `.github/workflows/ios-unsigned.yml` | push / PR / 打 tag / 手动 | `ArcfoxUWEBKey-unsigned.ipa` | 无 |
 | `.github/workflows/ios-signed.yml` | 仅手动 | `ArcfoxUWEBKey-signed.ipa` | 5 个 Secrets |
 
-**未签名 IPA 怎么用**：iOS 只装签过名的 App，所以产物要用 Sideloadly / AltStore / TrollStore 重签后安装
-（Sideloadly 用免费 Apple ID 即可，7 天有效；TrollStore 不过期但需对应系统版本）。
+**未签名 IPA 怎么用**：iOS 只装签过名的 App，所以产物要用 Sideloadly / AltStore 重签后安装
+（Sideloadly 用免费 Apple ID 即可，7 天有效）。注意 TrollStore 只覆盖 iOS 14.0–16.6.1 与 17.0 的部分组合，
+iOS 18 全系不支持，别指望永久签名。
 
 **要直接可装的 IPA**：按 [docs/SIGNING.md](docs/SIGNING.md) 配好 5 个 Secrets，手动跑 signed workflow。
 
@@ -186,12 +187,42 @@ open ArcfoxUWEBKey.xcodeproj
 4. `ExportOptions.plist` 不内联进 YAML（heredoc 终止符必须顶格，和 YAML 块标量缩进冲突），改用 `scripts/make_export_options.py` 生成。
 5. 免费账号证书 7 天过期；描述文件必须包含手机 UDID，且 App ID 要与 `com.arcfox.uwbkey` 一致。
 
+## 八点六、在你的设备上安装（iPhone 16 Pro Max / iOS 18.3）
+
+硬件完全够用（A18 Pro + 二代 UWB 芯片），系统版本有 5 个具体的坑，按顺序处理：
+
+1. **TrollStore 无解，别浪费时间**。它不覆盖 iOS 18.3，所以「一次性永久签名」不存在。只有两条路：
+   免费 Apple ID 签名（7 天重签一次）或 99 美元开发者账号（1 年）。
+2. **免费签名不影响后台蓝牙**。`UIBackgroundModes` 是 Info.plist 键而非 entitlement，
+   系统运行时直接读 App 的 Info.plist 决定是否放行后台模式，免费 profile 同样包含它。
+   所以 `bluetooth-central` 和 `location` 的后台行为不会因为没付费而失效。
+3. **iOS 16+ 需要开发者模式**。Sideloadly 装完若启动报「需要开发者模式」，
+   去 设置 → 隐私与安全性 → 开发者模式 打开并重启。这个开关在装过一次自签 App 后才会出现。
+4. **三个必须手动改的系统设置，少一个就废一半**：
+   - 设置 → 蓝牙 → 无感雷达 → 开
+   - 设置 → 隐私与安全性 → 定位服务 → 无感雷达 → **始终** + **精确位置** 开
+   - 设置 → 通用 → 后台 App 刷新 → 无感雷达 → 开
+5. **不要上滑杀掉 App**。iOS 18 上用户手动划掉 App 后，系统停止一切后台唤醒
+   （BLE 状态恢复、iBeacon 区域事件都不再拉起它），直到你重新打开。
+   这是「昨晚还好好的、今天不灵了」最常见的原因。低电量模式同样会掐掉后台扫描。
+
+**重签不丢数据**：7 天到期后覆盖安装同一 bundle id，UserDefaults 里的标定参数保留，重签后接着用。
+
+**关于 UWB**：手机侧有 U2 芯片，`NearbyInteraction` 也能给到厘米级距离，但前提是车端有 UWB 锚点。
+目前逆向结论是这台车走纯 BLE 钥匙（CarKeySDK 是空壳，无 UWB 会话）。
+若嗅探页里出现 Apple `0x004C` 的 NI 帧或 6D66 类服务，再加 UWB 通道。
+
+---
+
 ## 九、工程结构
 
 ```
 ios-passive-key/
 ├── project.yml                          # XcodeGen 工程定义
 ├── README.md
+├── .github/workflows/                   # ios-unsigned.yml / ios-signed.yml
+├── scripts/                             # package_ipa.sh / make_export_options.py
+├── docs/SIGNING.md                      # 5 个 Secrets 的配置步骤
 └── ArcfoxUWEBKey/
     ├── Info.plist
     ├── App/
@@ -200,7 +231,8 @@ ios-passive-key/
     ├── Config/
     │   └── ConfigStore.swift            # UUID + 标定参数持久化
     ├── BLE/
-    │   └── BleScanner.swift             # CBCentralManager + 状态恢复
+    │   ├── BleScanner.swift             # CBCentralManager + 状态恢复
+    │   └── Sniffer.swift                # 全量嗅探（判定车端广播什么）
     ├── Beacon/
     │   └── BeaconManager.swift          # iBeacon 区域监听 + 测距
     ├── Model/
@@ -213,5 +245,6 @@ ios-passive-key/
     │   └── EventLog.swift               # 环形日志
     └── UI/
         ├── ContentView.swift            # 主界面 + 实时日志
-        └── CalibrationView.swift        # 三点标定向导
+        ├── CalibrationView.swift        # 三点标定向导
+        └── SnifferView.swift            # 嗅探列表 + 一键设为目标
 ```
