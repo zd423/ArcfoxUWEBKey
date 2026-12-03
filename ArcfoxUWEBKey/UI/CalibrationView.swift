@@ -30,7 +30,7 @@ struct CalibrationView: View {
                         Text("触发距离")
                         Spacer()
                         Text(String(format: "%.0f 米", config.calibration.preWakeDistance))
-                            .monospaced()
+                            .font(.system(.body, design: .monospaced))
                             .foregroundColor(.secondary)
                     }
                     Slider(
@@ -79,7 +79,7 @@ struct CalibrationView: View {
     }
 
     private func row(_ k: String, _ v: String) -> some View {
-        HStack { Text(k); Spacer(); Text(v).monospaced().foregroundColor(.secondary) }
+        HStack { Text(k); Spacer(); Text(v).font(.system(.body, design: .monospaced)).foregroundColor(.secondary) }
     }
 
     private func fit() {

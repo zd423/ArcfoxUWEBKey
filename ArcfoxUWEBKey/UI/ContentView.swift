@@ -117,8 +117,7 @@ struct ContentView: View {
             ForEach(ConfigStore.candidateServiceUUIDs, id: \.self) { uuid in
                 Toggle(isOn: binding(for: uuid)) {
                     Text(uuid)
-                        .font(.caption2)
-                        .monospaced()
+                        .font(.system(.caption2, design: .monospaced))
                 }
             }
 

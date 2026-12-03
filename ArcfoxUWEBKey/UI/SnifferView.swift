@@ -22,8 +22,7 @@ struct SnifferView: View {
                                 Text(d.name).font(.subheadline).bold()
                                 Spacer()
                                 Text("\(d.rssi) dBm")
-                                    .font(.caption)
-                                    .monospaced()
+                                    .font(.system(.caption, design: .monospaced))
                                     .foregroundColor(d.rssi > -70 ? .orange : .secondary)
                             }
                             if !d.services.isEmpty {
